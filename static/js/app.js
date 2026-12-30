@@ -33,6 +33,8 @@ window.Rustagram = (() => {
   const verifiedBadge = (username) =>
     VERIFIED_USERS.has(String(username || "").toLowerCase()) ? IC.verified : "";
 
+  const fmtFollowers = (n) => `${n} ${n === 1 ? "follower" : "followers"}`;
+
   const relTime = (iso) => {
     const diff = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
     if (diff < 60) return "now";
@@ -502,7 +504,7 @@ window.Rustagram = (() => {
           <a href="/u/${esc(u.username)}"><img src="${esc(u.avatar_url)}" class="avatar-xs" alt=""></a>
           <div class="user-row-info">
             <a href="/u/${esc(u.username)}" class="user-row-name">${esc(u.username)}${verifiedBadge(u.username)}</a>
-            <span class="user-row-sub">${u.followers_count} followers</span>
+            <span class="user-row-sub">${fmtFollowers(u.followers_count)}</span>
           </div>
           <button type="button" class="btn-text-accent ${u.is_following ? "following" : ""}" data-follow-user="${esc(u.username)}">${u.is_following ? "Following" : "Follow"}</button>
         </div>`
@@ -888,7 +890,7 @@ window.Rustagram = (() => {
         <div class="creator-card">
           <a href="/u/${esc(u.username)}"><img src="${esc(u.avatar_url)}" class="avatar-sm" alt=""></a>
           <a href="/u/${esc(u.username)}" class="user-row-name">${esc(u.username)}${verifiedBadge(u.username)}</a>
-          <span class="muted tiny tabular">${u.followers_count} followers</span>
+          <span class="muted tiny tabular">${fmtFollowers(u.followers_count)}</span>
           <button type="button" class="btn-follow btn-sm ${u.is_following ? "following" : ""}" data-follow-user="${esc(u.username)}">${u.is_following ? "Following" : "Follow"}</button>
         </div>`
         )
@@ -902,6 +904,8 @@ window.Rustagram = (() => {
     } catch (e) {
       grid.innerHTML = `<div class="alert-error">${esc(e.message)}</div>`;
     }
+
+    if (window.location.hash === "#search") input.focus();
 
     let timer;
     clearBtn.addEventListener("click", () => {
@@ -936,7 +940,7 @@ window.Rustagram = (() => {
               <a href="/u/${esc(u.username)}"><img src="${esc(u.avatar_url)}" class="avatar-sm" alt=""></a>
               <div class="user-row-info">
                 <a href="/u/${esc(u.username)}" class="user-row-name">${esc(u.username)}${verifiedBadge(u.username)}</a>
-                <span class="user-row-sub">${esc(u.bio || `${u.followers_count} followers`)}</span>
+                <span class="user-row-sub">${esc(u.bio || fmtFollowers(u.followers_count))}</span>
               </div>
               <button type="button" class="btn-follow btn-sm ${u.is_following ? "following" : ""}" data-follow-user="${esc(u.username)}">${u.is_following ? "Following" : "Follow"}</button>
             </div>`

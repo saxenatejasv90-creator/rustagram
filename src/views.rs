@@ -212,11 +212,11 @@ fn page_shell(
           <span class="nav-ic-wrap">{ic_home}</span>
           <span class="nav-label">Home</span>
         </a>
-        <a href="/explore" class="nav-item {e}">
+        <a href="/explore#search" class="nav-item">
           <span class="nav-ic-wrap">{ic_search}</span>
           <span class="nav-label">Search</span>
         </a>
-        <a href="/explore" class="nav-item {ex}">
+        <a href="/explore" class="nav-item {e}">
           <span class="nav-ic-wrap">{ic_explore}</span>
           <span class="nav-label">Explore</span>
         </a>
@@ -334,12 +334,11 @@ fn page_shell(
         brand_mark = svg_brand_mark(),
         h = cls_active("home"),
         e = cls_active("explore"),
-        ex = "",
         r = cls_active("reels"),
         u = cls_active("upload"),
         p = cls_active("profile"),
         ic_home = svg_home(is_active("home")),
-        ic_search = svg_search(is_active("explore")),
+        ic_search = svg_search(false),
         ic_explore = svg_explore(is_active("explore")),
         ic_reels = svg_reels(is_active("reels")),
         ic_create = svg_create(is_active("upload")),
