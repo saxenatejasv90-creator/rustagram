@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/saxenatejasv90-creator/rustagram/security/advisories/new
+    about: Please report security issues privately, never in public issues.
+  - name: Showcase video
+    url: https://github.com/saxenatejasv90-creator/rustagram/blob/main/docs/media/rustagram-showcase.mp4
+    about: Watch the 32-second tour of Rustagram before opening a UI/feature request.

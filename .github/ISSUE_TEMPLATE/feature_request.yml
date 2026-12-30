@@ -1,0 +1,45 @@
+name: Feature request
+description: Suggest an idea or improvement for Rustagram.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What problem would this solve? Who benefits?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behaviour or API you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any other approaches or workarounds you have considered.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - auth / sessions
+        - feed / posts / reels
+        - stories
+        - profiles / follow graph
+        - explore / search
+        - uploads / media
+        - UI / accessibility
+        - docs / tooling / CI
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This fits the project's local-first, dependency-light design (no frontend build step or heavy infrastructure).
+          required: true
