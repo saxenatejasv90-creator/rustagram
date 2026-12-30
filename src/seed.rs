@@ -24,7 +24,7 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
         "alice",
         "alice@rustagram.local",
         &password_hash,
-        "Building Rust web apps & filming fake sunsets.",
+        "Building Rust web apps & filming golden hour sunsets.",
         "/static/avatars/alice.svg",
     )
     .await?;
@@ -33,7 +33,7 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
         "bob",
         "bob@rustagram.local",
         &password_hash,
-        "Coffee, synth loops, and 720x1280 placeholder vibes.",
+        "Coffee, ocean loops, and clean vertical reels.",
         "/static/avatars/bob.svg",
     )
     .await?;
@@ -89,11 +89,11 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     let now = Utc::now();
     let ts = |mins_ago: i64| (now - Duration::minutes(mins_ago)).format("%Y-%m-%dT%H:%M:%SZ").to_string();
 
-    // Feed posts + Reels (using ffmpeg-generated fake MP4s)
+    // Feed posts + Reels (royalty-free vertical stock MP4s normalized locally)
     let p1 = insert_post(
         pool,
         alice_id,
-        "Golden hour loop generated locally with ffmpeg. #rust #sunset",
+        "Golden hour through the palm trees. Nowhere else I'd rather be. #sunset #palms",
         "/static/videos/reel_01.mp4",
         true,
         &ts(240),
@@ -102,7 +102,7 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     let p2 = insert_post(
         pool,
         bob_id,
-        "Neon pulse shader test — zero external assets!",
+        "Turquoise waves rolling in from above. #ocean #aerial",
         "/static/videos/reel_02.mp4",
         true,
         &ts(200),
@@ -111,7 +111,7 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     let p3 = insert_post(
         pool,
         carol_id,
-        "Midnight synth wave vertical reel prototype.",
+        "Tree branches swaying in the afternoon breeze. #nature #calm",
         "/static/videos/reel_03.mp4",
         true,
         &ts(170),
@@ -120,7 +120,7 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     let p4 = insert_post(
         pool,
         bob_id,
-        "Morning coffee loop while Axum compiles.",
+        "Quiet morning out on the wooden pier. #calm #morning",
         "/static/videos/post_01.mp4",
         false,
         &ts(140),
@@ -129,7 +129,7 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     let p5 = insert_post(
         pool,
         carol_id,
-        "City lights gradient demo — tap to pause on Reels.",
+        "Soft pink blossoms drifting in the wind. #spring #flowers",
         "/static/videos/post_02.mp4",
         false,
         &ts(115),
@@ -138,7 +138,7 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     let p6 = insert_post(
         pool,
         dave_id,
-        "Emerald motion test for the Explore grid!",
+        "Gliding over green hills and mangrove waters. #nature #travel",
         "/static/videos/reel_04.mp4",
         true,
         &ts(95),
@@ -147,7 +147,7 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     let p7 = insert_post(
         pool,
         maya_id,
-        "Electric horizon — suggested creator clip.",
+        "Chasing the last light along the shoreline. #beach #goldenhour",
         "/static/videos/reel_05.mp4",
         true,
         &ts(70),
@@ -156,7 +156,7 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     let p8 = insert_post(
         pool,
         alice_id,
-        "Ocean breeze placeholder clip for feed layout QA.",
+        "Could listen to these waves all afternoon. #coast #slowliving",
         "/static/videos/post_03.mp4",
         false,
         &ts(45),
@@ -165,7 +165,7 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     let p9 = insert_post(
         pool,
         dave_id,
-        "Coral reef drift looping smoothly with HTTP Byte Ranges.",
+        "Yellow and white blooms catching the light. #garden #explore",
         "/static/videos/reel_06.mp4",
         true,
         &ts(20),
@@ -207,11 +207,11 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     }
 
     // Comments
-    let c1 = insert_comment(pool, bob_id, p1, "Love the smooth gradient drift!").await?;
+    let c1 = insert_comment(pool, bob_id, p1, "That sunset light is unreal.").await?;
     let _c2 = insert_comment(pool, carol_id, p1, "Clean vertical framing.").await?;
-    let c3 = insert_comment(pool, alice_id, p2, "Range seeking feels super snappy!").await?;
-    let _c4 = insert_comment(pool, dave_id, p4, "Pure Rust + SQLite for the win.").await?;
-    let _c5 = insert_comment(pool, maya_id, p5, "Great demo loop.").await?;
+    let c3 = insert_comment(pool, alice_id, p2, "The water color from up there!").await?;
+    let _c4 = insert_comment(pool, dave_id, p4, "Pure calm vibes.").await?;
+    let _c5 = insert_comment(pool, maya_id, p5, "Love the reflection shot.").await?;
     let _c6 = insert_comment(pool, carol_id, p8, "Reminds me of summer.").await?;
 
     // Notifications for alice so she sees activity immediately on login
