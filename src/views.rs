@@ -474,7 +474,7 @@ pub async fn notifications_page(
 }
 
 pub async fn login_page(
-    State(state): State<AppState>,
+    State(_state): State<AppState>,
     MaybeUser(user): MaybeUser,
 ) -> Response {
     if user.is_some() {

@@ -283,3 +283,87 @@ async fn end_to_end_social_flow_works() {
     .await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
 }
+
+#[tokio::test]
+async fn multipart_video_upload_saves_file_and_appears_in_feed() {
+    let (app, dir) = setup_app().await;
+
+    let (_, login) = send_json(
+        &app,
+        Request::builder()
+            .method("POST")
+            .uri("/api/auth/login")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(
+                json!({ "username": "bob", "password": "password123" }).to_string(),
+            ))
+            .unwrap(),
+    )
+    .await;
+    let auth_hdr = format!("Bearer {}", login["token"].as_str().unwrap());
+
+    let boundary = "----rustagramtestboundary";
+    let body = format!(
+        "--{boundary}\r\n\
+Content-Disposition: form-data; name=\"caption\"\r\n\r\n\
+Uploaded test clip\r\n\
+--{boundary}\r\n\
+Content-Disposition: form-data; name=\"is_reel\"\r\n\r\n\
+true\r\n\
+--{boundary}\r\n\
+Content-Disposition: form-data; name=\"video\"; filename=\"demo.mp4\"\r\n\
+Content-Type: video/mp4\r\n\r\n\
+FAKE_MP4_BYTES\r\n\
+--{boundary}--\r\n"
+    );
+
+    let (status, created) = send_json(
+        &app,
+        Request::builder()
+            .method("POST")
+            .uri("/api/posts")
+            .header(header::AUTHORIZATION, &auth_hdr)
+            .header(
+                header::CONTENT_TYPE,
+                format!("multipart/form-data; boundary={boundary}"),
+            )
+            .body(Body::from(body))
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let video_url = created["post"]["video_url"].as_str().unwrap();
+    assert!(video_url.starts_with("/static/videos/uploads/"));
+    let filename = video_url.rsplit('/').next().unwrap();
+    assert!(dir
+        .path()
+        .join("static")
+        .join("videos")
+        .join("uploads")
+        .join(filename)
+        .exists());
+
+    // Confirm uploaded video is rejected when extension/type is invalid
+    let bad_body = format!(
+        "--{boundary}\r\n\
+Content-Disposition: form-data; name=\"video\"; filename=\"virus.exe\"\r\n\
+Content-Type: application/octet-stream\r\n\r\n\
+nope\r\n\
+--{boundary}--\r\n"
+    );
+    let (bad_status, _) = send_json(
+        &app,
+        Request::builder()
+            .method("POST")
+            .uri("/api/posts")
+            .header(header::AUTHORIZATION, &auth_hdr)
+            .header(
+                header::CONTENT_TYPE,
+                format!("multipart/form-data; boundary={boundary}"),
+            )
+            .body(Body::from(bad_body))
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(bad_status, StatusCode::BAD_REQUEST);
+}
