@@ -1,19 +1,9 @@
-use axum::routing::get;
-use axum::{Json, Router};
-use serde_json::json;
 use std::net::SocketAddr;
 use std::path::PathBuf;
-use tower_http::services::ServeDir;
-use tower_http::trace::TraceLayer;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
-use rustagram::db;
 use rustagram::state::AppState;
-use rustagram::video;
-
-async fn health() -> Json<serde_json::Value> {
-    Json(json!({ "status": "ok", "service": "rustagram" }))
-}
+use rustagram::{build_app, db, seed};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -40,26 +30,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(25 * 1024 * 1024);
+    let auto_seed = std::env::var("AUTO_SEED")
+        .map(|v| !matches!(v.as_str(), "0" | "false" | "FALSE"))
+        .unwrap_or(true);
 
     let pool = db::connect_and_migrate(&database_url).await?;
+    if auto_seed {
+        let _ = seed::seed_demo_data(&pool).await?;
+    }
+
     let static_dir = PathBuf::from("static");
     tokio::fs::create_dir_all(static_dir.join("videos").join("uploads")).await?;
 
     let state = AppState::new(
         pool,
-        static_dir.clone(),
+        static_dir,
         cookie_secure,
         session_ttl_hours,
         max_upload_bytes,
     );
 
-    let app = Router::new()
-        .route("/api/health", get(health))
-        .route("/static/videos/*path", get(video::serve_video))
-        .nest_service("/static", ServeDir::new(static_dir))
-        .layer(TraceLayer::new_for_http())
-        .with_state(state);
-
+    let app = build_app(state);
     let addr: SocketAddr = bind_addr.parse()?;
     tracing::info!("Rustagram listening on http://{addr}");
     let listener = tokio::net::TcpListener::bind(addr).await?;

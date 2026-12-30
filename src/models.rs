@@ -100,6 +100,7 @@ pub struct NotificationItem {
     pub actor_username: String,
     pub actor_avatar_url: String,
     #[sqlx(rename = "type")]
+    #[serde(rename = "type")]
     pub kind: String,
     pub post_id: Option<i64>,
     pub comment_id: Option<i64>,
