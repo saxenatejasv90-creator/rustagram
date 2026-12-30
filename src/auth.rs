@@ -86,7 +86,10 @@ pub fn hash_token(token: &str) -> String {
 
 pub fn extract_token_from_headers(headers: &HeaderMap) -> Option<String> {
     if let Some(auth) = headers.get(AUTHORIZATION).and_then(|v| v.to_str().ok()) {
-        if let Some(bearer) = auth.strip_prefix("Bearer ").or_else(|| auth.strip_prefix("bearer ")) {
+        if let Some(bearer) = auth
+            .strip_prefix("Bearer ")
+            .or_else(|| auth.strip_prefix("bearer "))
+        {
             let trimmed = bearer.trim();
             if !trimmed.is_empty() {
                 return Some(trimmed.to_string());
@@ -137,9 +140,8 @@ fn build_session_cookie(token: &str, max_age_secs: i64, secure: bool) -> HeaderV
 
 fn build_clear_cookie(secure: bool) -> HeaderValue {
     let secure_attr = if secure { "; Secure" } else { "" };
-    let val = format!(
-        "{SESSION_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0{secure_attr}"
-    );
+    let val =
+        format!("{SESSION_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0{secure_attr}");
     HeaderValue::from_str(&val).expect("valid cookie header")
 }
 
@@ -159,14 +161,16 @@ pub async fn load_user_by_token(state: &AppState, token: &str) -> AppResult<Opti
     .fetch_optional(&state.pool)
     .await?;
 
-    Ok(row.map(|(id, username, email, bio, avatar_url, created_at)| AuthUser {
-        id,
-        username,
-        email,
-        bio,
-        avatar_url,
-        created_at,
-    }))
+    Ok(row.map(
+        |(id, username, email, bio, avatar_url, created_at)| AuthUser {
+            id,
+            username,
+            email,
+            bio,
+            avatar_url,
+            created_at,
+        },
+    ))
 }
 
 #[async_trait]
@@ -261,7 +265,9 @@ pub async fn signup(
     let username = validate_username(&req.username)?;
     let email = req.email.trim().to_lowercase();
     if !email.contains('@') || email.len() < 5 {
-        return Err(AppError::BadRequest("Please provide a valid email address.".into()));
+        return Err(AppError::BadRequest(
+            "Please provide a valid email address.".into(),
+        ));
     }
     if req.password.len() < 6 {
         return Err(AppError::BadRequest(
@@ -269,13 +275,12 @@ pub async fn signup(
         ));
     }
 
-    let existing: Option<i64> = sqlx::query_scalar(
-        "SELECT id FROM users WHERE LOWER(username) = ? OR LOWER(email) = ?",
-    )
-    .bind(&username)
-    .bind(&email)
-    .fetch_optional(&state.pool)
-    .await?;
+    let existing: Option<i64> =
+        sqlx::query_scalar("SELECT id FROM users WHERE LOWER(username) = ? OR LOWER(email) = ?")
+            .bind(&username)
+            .bind(&email)
+            .fetch_optional(&state.pool)
+            .await?;
     if existing.is_some() {
         return Err(AppError::Conflict(
             "An account with that username or email already exists.".into(),
@@ -335,10 +340,14 @@ pub async fn login(
     .await?;
 
     let Some((id, username, email, password_hash, bio, avatar_url, created_at)) = row else {
-        return Err(AppError::Unauthorized("Invalid username or password.".into()));
+        return Err(AppError::Unauthorized(
+            "Invalid username or password.".into(),
+        ));
     };
     if !verify_password(&req.password, &password_hash) {
-        return Err(AppError::Unauthorized("Invalid username or password.".into()));
+        return Err(AppError::Unauthorized(
+            "Invalid username or password.".into(),
+        ));
     }
 
     let token = create_session(&state, id).await?;
@@ -364,7 +373,10 @@ pub async fn login(
     ))
 }
 
-pub async fn logout(State(state): State<AppState>, headers: HeaderMap) -> AppResult<impl IntoResponse> {
+pub async fn logout(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> AppResult<impl IntoResponse> {
     if let Some(token) = extract_token_from_headers(&headers) {
         let token_hash = hash_token(&token);
         sqlx::query("DELETE FROM sessions WHERE token_hash = ?")

@@ -10,7 +10,11 @@ pub async fn connect_and_migrate(database_url: &str) -> Result<SqlitePool, sqlx:
         .journal_mode(SqliteJournalMode::Wal)
         .busy_timeout(Duration::from_secs(5));
 
-    let max_conns = if database_url.contains(":memory:") { 1 } else { 8 };
+    let max_conns = if database_url.contains(":memory:") {
+        1
+    } else {
+        8
+    };
     let pool = SqlitePoolOptions::new()
         .max_connections(max_conns)
         .connect_with(options)

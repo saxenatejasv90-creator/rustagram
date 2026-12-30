@@ -87,7 +87,11 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     }
 
     let now = Utc::now();
-    let ts = |mins_ago: i64| (now - Duration::minutes(mins_ago)).format("%Y-%m-%dT%H:%M:%SZ").to_string();
+    let ts = |mins_ago: i64| {
+        (now - Duration::minutes(mins_ago))
+            .format("%Y-%m-%dT%H:%M:%SZ")
+            .to_string()
+    };
 
     // Feed posts + Reels (royalty-free vertical stock MP4s normalized locally)
     let p1 = insert_post(
@@ -173,10 +177,33 @@ pub async fn seed_demo_data(pool: &SqlitePool) -> AppResult<bool> {
     .await?;
 
     // Active stories (expire in 24h)
-    let expires = (now + Duration::hours(24)).format("%Y-%m-%dT%H:%M:%SZ").to_string();
-    let _s1 = insert_story(pool, alice_id, "/static/videos/story_01.mp4", &ts(60), &expires).await?;
-    let _s2 = insert_story(pool, bob_id, "/static/videos/story_02.mp4", &ts(40), &expires).await?;
-    let _s3 = insert_story(pool, carol_id, "/static/videos/story_03.mp4", &ts(15), &expires).await?;
+    let expires = (now + Duration::hours(24))
+        .format("%Y-%m-%dT%H:%M:%SZ")
+        .to_string();
+    let _s1 = insert_story(
+        pool,
+        alice_id,
+        "/static/videos/story_01.mp4",
+        &ts(60),
+        &expires,
+    )
+    .await?;
+    let _s2 = insert_story(
+        pool,
+        bob_id,
+        "/static/videos/story_02.mp4",
+        &ts(40),
+        &expires,
+    )
+    .await?;
+    let _s3 = insert_story(
+        pool,
+        carol_id,
+        "/static/videos/story_03.mp4",
+        &ts(15),
+        &expires,
+    )
+    .await?;
 
     // Likes
     let likes = [

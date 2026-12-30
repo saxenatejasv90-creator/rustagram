@@ -1,8 +1,21 @@
+# Rust build artifacts
 /target
+
+# Local environment & secrets
 .env
+
+# Local runtime data
 *.db
 *.db-shm
 *.db-wal
+*.db-journal
+
+# User-uploaded media (keep the directory placeholder)
 static/videos/uploads/*
 !static/videos/uploads/.gitkeep
-Cargo.lock
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp

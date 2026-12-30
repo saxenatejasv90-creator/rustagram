@@ -99,22 +99,28 @@ fn page_shell(
     let is_active = |key: &str| active_nav == key;
     let cls_active = |key: &str| if is_active(key) { "active" } else { "" };
 
-    let (auth_nav_desktop, mobile_top_right, mobile_profile_icon, more_menu_auth, user_meta_json, profile_href) =
-        match user {
-            Some((username, avatar_url, unread)) => {
-                let badge = if unread > 0 {
-                    format!(r#"<span class="nav-badge" id="nav-unread-badge">{unread}</span>"#)
-                } else {
-                    r#"<span class="nav-badge hidden" id="nav-unread-badge">0</span>"#.to_string()
-                };
-                let mobile_dot = if unread > 0 {
-                    r#"<span class="dot-indicator" id="mobile-unread-dot"></span>"#.to_string()
-                } else {
-                    r#"<span class="dot-indicator hidden" id="mobile-unread-dot"></span>"#.to_string()
-                };
-                let prof_link = format!("/u/{}", esc(username));
-                let desktop = format!(
-                    r#"<a href="/notifications" class="nav-item {n}" data-nav="notifications">
+    let (
+        auth_nav_desktop,
+        mobile_top_right,
+        mobile_profile_icon,
+        more_menu_auth,
+        user_meta_json,
+        profile_href,
+    ) = match user {
+        Some((username, avatar_url, unread)) => {
+            let badge = if unread > 0 {
+                format!(r#"<span class="nav-badge" id="nav-unread-badge">{unread}</span>"#)
+            } else {
+                r#"<span class="nav-badge hidden" id="nav-unread-badge">0</span>"#.to_string()
+            };
+            let mobile_dot = if unread > 0 {
+                r#"<span class="dot-indicator" id="mobile-unread-dot"></span>"#.to_string()
+            } else {
+                r#"<span class="dot-indicator hidden" id="mobile-unread-dot"></span>"#.to_string()
+            };
+            let prof_link = format!("/u/{}", esc(username));
+            let desktop = format!(
+                r#"<a href="/notifications" class="nav-item {n}" data-nav="notifications">
                         <span class="nav-ic-wrap">{heart}{badge}</span>
                         <span class="nav-label">Notifications</span>
                     </a>
@@ -126,51 +132,66 @@ fn page_shell(
                         <span class="nav-ic-wrap"><img src="{av}" alt="{un}" class="nav-avatar {p_ring}"></span>
                         <span class="nav-label">Profile</span>
                     </a>"#,
-                    n = cls_active("notifications"),
-                    u = cls_active("upload"),
-                    p = cls_active("profile"),
-                    p_ring = if is_active("profile") { "nav-avatar-active" } else { "" },
-                    heart = svg_heart(is_active("notifications")),
-                    create = svg_create(is_active("upload")),
-                    av = esc(avatar_url),
-                    un = esc(username),
-                );
-                let top_right = format!(
-                    r#"<a href="/upload" class="icon-btn" aria-label="Create post">{create}</a>
+                n = cls_active("notifications"),
+                u = cls_active("upload"),
+                p = cls_active("profile"),
+                p_ring = if is_active("profile") {
+                    "nav-avatar-active"
+                } else {
+                    ""
+                },
+                heart = svg_heart(is_active("notifications")),
+                create = svg_create(is_active("upload")),
+                av = esc(avatar_url),
+                un = esc(username),
+            );
+            let top_right = format!(
+                r#"<a href="/upload" class="icon-btn" aria-label="Create post">{create}</a>
                     <a href="/notifications" class="icon-btn notif-btn" aria-label="Notifications">{heart}{mobile_dot}</a>"#,
-                    create = svg_create(is_active("upload")),
-                    heart = svg_heart(is_active("notifications")),
-                );
-                let mob_prof = format!(
-                    r#"<img src="{av}" alt="{un}" class="bottom-avatar {p_ring}">"#,
-                    av = esc(avatar_url),
-                    un = esc(username),
-                    p_ring = if is_active("profile") { "bottom-avatar-active" } else { "" },
-                );
-                let menu_auth = r#"<button type="button" class="popover-item popover-danger" id="logout-btn">Log out</button>"#.to_string();
-                let meta = serde_json::json!({
-                    "username": username,
-                    "avatar_url": avatar_url,
-                    "unread_notifications": unread
-                })
-                .to_string();
-                (desktop, top_right, mob_prof, menu_auth, meta, prof_link)
-            }
-            None => {
-                let desktop = format!(
-                    r#"<a href="/login" class="nav-item {l}">
+                create = svg_create(is_active("upload")),
+                heart = svg_heart(is_active("notifications")),
+            );
+            let mob_prof = format!(
+                r#"<img src="{av}" alt="{un}" class="bottom-avatar {p_ring}">"#,
+                av = esc(avatar_url),
+                un = esc(username),
+                p_ring = if is_active("profile") {
+                    "bottom-avatar-active"
+                } else {
+                    ""
+                },
+            );
+            let menu_auth = r#"<button type="button" class="popover-item popover-danger" id="logout-btn">Log out</button>"#.to_string();
+            let meta = serde_json::json!({
+                "username": username,
+                "avatar_url": avatar_url,
+                "unread_notifications": unread
+            })
+            .to_string();
+            (desktop, top_right, mob_prof, menu_auth, meta, prof_link)
+        }
+        None => {
+            let desktop = format!(
+                r#"<a href="/login" class="nav-item {l}">
                         <span class="nav-ic-wrap">{user_ic}</span>
                         <span class="nav-label">Log in</span>
                     </a>"#,
-                    l = cls_active("login"),
-                    user_ic = svg_user(),
-                );
-                let top_right = r#"<a href="/login" class="btn-solid btn-sm">Log in</a>"#.to_string();
-                let mob_prof = svg_user().to_string();
-                let menu_auth = r#"<a href="/login" class="popover-item">Log in</a><a href="/signup" class="popover-item">Sign up</a>"#.to_string();
-                (desktop, top_right, mob_prof, menu_auth, "null".to_string(), "/login".to_string())
-            }
-        };
+                l = cls_active("login"),
+                user_ic = svg_user(),
+            );
+            let top_right = r#"<a href="/login" class="btn-solid btn-sm">Log in</a>"#.to_string();
+            let mob_prof = svg_user().to_string();
+            let menu_auth = r#"<a href="/login" class="popover-item">Log in</a><a href="/signup" class="popover-item">Sign up</a>"#.to_string();
+            (
+                desktop,
+                top_right,
+                mob_prof,
+                menu_auth,
+                "null".to_string(),
+                "/login".to_string(),
+            )
+        }
+    };
 
     Html(format!(
         r##"<!DOCTYPE html>
@@ -368,10 +389,7 @@ async fn user_tuple(
     Some((u.username.clone(), u.avatar_url.clone(), unread))
 }
 
-pub async fn home_page(
-    State(state): State<AppState>,
-    MaybeUser(user): MaybeUser,
-) -> Html<String> {
+pub async fn home_page(State(state): State<AppState>, MaybeUser(user): MaybeUser) -> Html<String> {
     let ut = user_tuple(&state, user.as_ref()).await;
     let ut_ref = ut.as_ref().map(|(u, a, n)| (u.as_str(), a.as_str(), *n));
 
@@ -414,10 +432,7 @@ pub async fn home_page(
     )
 }
 
-pub async fn reels_page(
-    State(state): State<AppState>,
-    MaybeUser(user): MaybeUser,
-) -> Html<String> {
+pub async fn reels_page(State(state): State<AppState>, MaybeUser(user): MaybeUser) -> Html<String> {
     let ut = user_tuple(&state, user.as_ref()).await;
     let ut_ref = ut.as_ref().map(|(u, a, n)| (u.as_str(), a.as_str(), *n));
 
@@ -556,10 +571,7 @@ pub async fn post_page(
     )
 }
 
-pub async fn upload_page(
-    State(state): State<AppState>,
-    MaybeUser(user): MaybeUser,
-) -> Response {
+pub async fn upload_page(State(state): State<AppState>, MaybeUser(user): MaybeUser) -> Response {
     if user.is_none() {
         return Redirect::to("/login?next=/upload").into_response();
     }
@@ -652,10 +664,7 @@ pub async fn notifications_page(
     .into_response()
 }
 
-pub async fn login_page(
-    State(_state): State<AppState>,
-    MaybeUser(user): MaybeUser,
-) -> Response {
+pub async fn login_page(State(_state): State<AppState>, MaybeUser(user): MaybeUser) -> Response {
     if user.is_some() {
         return Redirect::to("/").into_response();
     }
@@ -710,10 +719,7 @@ pub async fn login_page(
         .into_response()
 }
 
-pub async fn signup_page(
-    State(_state): State<AppState>,
-    MaybeUser(user): MaybeUser,
-) -> Response {
+pub async fn signup_page(State(_state): State<AppState>, MaybeUser(user): MaybeUser) -> Response {
     if user.is_some() {
         return Redirect::to("/").into_response();
     }

@@ -14,9 +14,12 @@ async fn setup_app() -> (axum::Router, TempDir) {
     tokio::fs::create_dir_all(static_dir.join("videos").join("uploads"))
         .await
         .expect("mkdir");
-    tokio::fs::write(static_dir.join("videos").join("sample.mp4"), b"0123456789abcdef")
-        .await
-        .expect("write sample");
+    tokio::fs::write(
+        static_dir.join("videos").join("sample.mp4"),
+        b"0123456789abcdef",
+    )
+    .await
+    .expect("write sample");
 
     let db_path = dir.path().join("test.db");
     let db_url = format!("sqlite://{}?mode=rwc", db_path.display());
@@ -153,7 +156,9 @@ async fn end_to_end_social_flow_works() {
             .uri(format!("/api/posts/{post_id}/comments"))
             .header(header::AUTHORIZATION, &auth_hdr)
             .header(header::CONTENT_TYPE, "application/json")
-            .body(Body::from(json!({ "body": "Great fake video!" }).to_string()))
+            .body(Body::from(
+                json!({ "body": "Great fake video!" }).to_string(),
+            ))
             .unwrap(),
     )
     .await;
@@ -198,7 +203,9 @@ async fn end_to_end_social_flow_works() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    let story_id = stories["story_groups"][0]["stories"][0]["id"].as_i64().unwrap();
+    let story_id = stories["story_groups"][0]["stories"][0]["id"]
+        .as_i64()
+        .unwrap();
     let (status, viewed) = send_json(
         &app,
         Request::builder()
