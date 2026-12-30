@@ -35,6 +35,11 @@ window.Rustagram = (() => {
 
   const fmtFollowers = (n) => `${n} ${n === 1 ? "follower" : "followers"}`;
 
+  const posterAttr = (videoUrl) => {
+    const m = /^\/static\/videos\/([a-z]+_\d+)\.mp4$/i.exec(String(videoUrl || ""));
+    return m ? `poster="/static/posters/${m[1]}.jpg"` : "";
+  };
+
   const relTime = (iso) => {
     const diff = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
     if (diff < 60) return "now";
@@ -271,7 +276,7 @@ window.Rustagram = (() => {
     }
     el.classList.remove("hidden");
     el.innerHTML = `
-      <video src="${esc(g.stories[0].media_url)}" muted playsinline preload="metadata"></video>
+      <video src="${esc(g.stories[0].media_url)}" ${posterAttr(g.stories[0].media_url)} muted playsinline preload="metadata"></video>
       <div class="story-peek-meta">
         <img src="${esc(g.avatar_url)}" alt="${esc(g.username)}">
         <span>${esc(g.username)}</span>
@@ -551,7 +556,7 @@ window.Rustagram = (() => {
           </header>
 
           <div class="post-media-wrap" data-media-post="${p.id}">
-            <video src="${esc(p.video_url)}" playsinline muted loop preload="metadata"></video>
+            <video src="${esc(p.video_url)}" ${posterAttr(p.video_url)} playsinline muted loop preload="metadata"></video>
             ${p.is_reel ? `<span class="media-reel-tag" aria-label="Reel">${IC.reelBadge}</span>` : ""}
             <button type="button" class="media-corner-btn" data-mute-btn aria-label="Toggle sound">${IC.volOff}</button>
           </div>
@@ -712,7 +717,7 @@ window.Rustagram = (() => {
         <section class="reel-slide" data-reel-id="${r.id}">
           <div class="reel-stage-inner">
             <div class="reel-frame" data-reel-frame="${r.id}">
-              <video src="${esc(r.video_url)}" playsinline muted loop preload="metadata"></video>
+              <video src="${esc(r.video_url)}" ${posterAttr(r.video_url)} playsinline muted loop preload="metadata"></video>
               <button type="button" class="reel-mute-pill" data-reel-mute aria-label="Toggle sound">${IC.volOff}</button>
               <div class="reel-paused-icon hidden"><div class="reel-paused-circle">${IC.play}</div></div>
               <div class="reel-overlay-bottom">
@@ -856,7 +861,7 @@ window.Rustagram = (() => {
   function renderGridTile(p) {
     return `
       <a href="/posts/${p.id}" class="grid-tile">
-        <video src="${esc(p.video_url)}" muted loop playsinline preload="metadata"></video>
+        <video src="${esc(p.video_url)}" ${posterAttr(p.video_url)} muted loop playsinline preload="metadata"></video>
         ${p.is_reel ? `<span class="grid-reel-icon">${IC.reelBadge}</span>` : ""}
         <div class="grid-overlay">
           <span class="grid-overlay-stat">${IC.heartFill} ${p.likes_count}</span>
@@ -1030,7 +1035,7 @@ window.Rustagram = (() => {
                   .map(
                     (p, i) => `
                   <a href="/posts/${p.id}" class="highlight-item">
-                    <div class="highlight-circle"><video src="${esc(p.video_url)}" muted playsinline preload="metadata"></video></div>
+                    <div class="highlight-circle"><video src="${esc(p.video_url)}" ${posterAttr(p.video_url)} muted playsinline preload="metadata"></video></div>
                     <span class="highlight-label">${i === 0 ? "Latest" : `Clip ${i + 1}`}</span>
                   </a>`
                   )
@@ -1268,7 +1273,7 @@ window.Rustagram = (() => {
                 n.type === "follow"
                   ? `<button type="button" class="btn-follow btn-sm" data-notif-follow="${esc(n.actor_username)}">Follow</button>`
                   : p
-                  ? `<a href="${href}" class="notif-thumb"><video src="${esc(p.video_url)}" muted playsinline preload="metadata"></video></a>`
+                  ? `<a href="${href}" class="notif-thumb"><video src="${esc(p.video_url)}" ${posterAttr(p.video_url)} muted playsinline preload="metadata"></video></a>`
                   : "";
               return `
                 <div class="notif-row ${n.read_at ? "" : "unread"}">
